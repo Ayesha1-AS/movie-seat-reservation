@@ -1,0 +1,229 @@
+{
+ "info": {
+  "name": "Movie Seat Reservation",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:5000/api"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Register (201, or 409 if used)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/auth/register",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Asha\", \"email\": \"asha@example.com\", \"password\": \"demo1234\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       ""
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Log in",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/auth/login",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"rahul@example.com\", \"password\": \"demo1234\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const t=pm.response.json().token; if(t) pm.collectionVariables.set('token',t);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "List movies",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/movies"
+   }
+  },
+  {
+   "name": "Available seats",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/movies/1/seats?status=available"
+   }
+  },
+  {
+   "name": "Book 4 seats (201, then 200 on resend)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "demo-key-1"
+     }
+    ],
+    "url": "{{base}}/bookings",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"A1\", \"A2\", \"A3\", \"A4\"]}"
+    }
+   }
+  },
+  {
+   "name": "Seat already booked (409)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "demo-key-2"
+     }
+    ],
+    "url": "{{base}}/bookings",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"A1\"]}"
+    }
+   }
+  },
+  {
+   "name": "More than 6 seats (400)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "demo-key-3"
+     }
+    ],
+    "url": "{{base}}/bookings",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 1, \"seats\": [\"B1\", \"B2\", \"B3\", \"B4\", \"B5\", \"C1\", \"C2\"]}"
+    }
+   }
+  },
+  {
+   "name": "Movie started (409)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Idempotency-Key",
+      "value": "demo-key-4"
+     }
+    ],
+    "url": "{{base}}/bookings",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"userId\": 1, \"movieId\": 4, \"seats\": [\"A1\"]}"
+    }
+   }
+  },
+  {
+   "name": "Get booking",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/bookings/BK1001"
+   }
+  },
+  {
+   "name": "Invalid booking ID (400)",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/bookings/abc"
+   }
+  },
+  {
+   "name": "Unknown booking (404)",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/bookings/BK999999"
+   }
+  },
+  {
+   "name": "User bookings",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/users/1/bookings"
+   }
+  },
+  {
+   "name": "Cancel booking",
+   "request": {
+    "method": "PATCH",
+    "header": [],
+    "url": "{{base}}/bookings/BK1001/cancel"
+   }
+  },
+  {
+   "name": "Cancel again (409)",
+   "request": {
+    "method": "PATCH",
+    "header": [],
+    "url": "{{base}}/bookings/BK1001/cancel"
+   }
+  }
+ ],
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{token}}"
+   }
+  ]
+ }
+}
