@@ -6,3 +6,4 @@ node_modules/
 dist/
 **/dist/
 .DS_Store
+movie_booking_backup.sql

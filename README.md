@@ -8,7 +8,7 @@ React (Vite), Node.js (Express), MySQL 8.
 
 Show times are set relative to the day you run the script. Re-run it before a demo to reset data.
 
-The home page has a full-screen hero, then movies with title search and genre filters. Browsing needs no sign-in. Posters are original CSS artwork, not official ones. If you set up an earlier version, run the database script again.
+The home page features the next bookable show, then movies with title search and genre filters. Browsing needs no sign-in. Posters load from `frontend/public/posters/`. If you set up an earlier version, run the database script again.
 
 ## API
 | Method | Path | Purpose |

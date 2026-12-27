@@ -66,7 +66,31 @@ INSERT INTO movies (title,show_time,genre,language,duration_min,description) VAL
   ('Pushpa 2', TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '14:30:00'), 'Action', 'Telugu', 200, 'Pushpa’s smuggling empire grows, and so do the enemies who want it.'),
   ('RRR', NOW() - INTERVAL 1 HOUR, 'Drama', 'Telugu', 182, 'Two revolutionaries form a fierce friendship in 1920s India.'),
   ('Hanu-Man', TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '11:00:00'), 'Fantasy', 'Telugu', 158, 'A village youngster gains extraordinary powers and must protect his home.'),
-  ('Sita Ramam', TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '19:15:00'), 'Romance', 'Telugu', 163, 'An old letter leads to the love story of a soldier and a mysterious woman.');
+  ('Sita Ramam', TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '19:15:00'), 'Romance', 'Telugu', 163, 'An old letter leads to the love story of a soldier and a mysterious woman.'),
+  ('Baahubali: The Beginning', TIMESTAMP(CURDATE() + INTERVAL 2 DAY, '10:30:00'), 'Action', 'Telugu', 159, 'A young man discovers his royal past and the kingdom waiting for him.'),
+  ('Baahubali 2: The Conclusion', TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '13:45:00'), 'Action', 'Telugu', 171, 'A son learns why his father was betrayed and returns to claim justice.'),
+  ('Salaar', TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '16:15:00'), 'Action', 'Telugu', 175, 'A quiet mechanic’s violent past returns when an old friend needs him.'),
+  ('Eega', TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '19:00:00'), 'Fantasy', 'Telugu', 145, 'A murdered man returns as a housefly to take revenge.'),
+  ('Magadheera', TIMESTAMP(CURDATE() + INTERVAL 6 DAY, '21:30:00'), 'Fantasy', 'Telugu', 166, 'A stunt biker remembers a warrior’s love from 400 years ago.'),
+  ('Arjun Reddy', TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '10:30:00'), 'Romance', 'Telugu', 182, 'A brilliant surgeon spirals after losing the woman he loves.'),
+  ('Mahanati', TIMESTAMP(CURDATE() + INTERVAL 2 DAY, '13:45:00'), 'Drama', 'Telugu', 177, 'The rise and struggles of the screen legend Savitri.'),
+  ('Jersey', TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '16:15:00'), 'Drama', 'Telugu', 157, 'A former cricketer returns to the game in his thirties for his son.'),
+  ('Rangasthalam', TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '19:00:00'), 'Drama', 'Telugu', 179, 'A partially deaf villager takes on a feared local president.'),
+  ('Ala Vaikunthapurramuloo', TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '21:30:00'), 'Comedy', 'Telugu', 165, 'A man learns he was swapped at birth with a rich family’s heir.'),
+  ('Jathi Ratnalu', TIMESTAMP(CURDATE() + INTERVAL 6 DAY, '10:30:00'), 'Comedy', 'Telugu', 150, 'Three carefree friends land in the middle of a serious crime.'),
+  ('F2: Fun and Frustration', TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '13:45:00'), 'Comedy', 'Telugu', 148, 'Two husbands try to win back control of their married lives.'),
+  ('DJ Tillu', TIMESTAMP(CURDATE() + INTERVAL 2 DAY, '16:15:00'), 'Comedy', 'Telugu', 123, 'A flashy DJ’s romance drags him into a murder mystery.'),
+  ('HIT: The First Case', TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '19:00:00'), 'Thriller', 'Telugu', 134, 'A troubled officer investigates a young woman’s disappearance.'),
+  ('Evaru', TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '21:30:00'), 'Thriller', 'Telugu', 118, 'A police officer and an accused woman trade shifting versions of a killing.'),
+  ('Agent Sai Srinivasa Athreya', TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '10:30:00'), 'Thriller', 'Telugu', 148, 'A small-town detective stumbles on a much bigger case.'),
+  ('Kshanam', TIMESTAMP(CURDATE() + INTERVAL 6 DAY, '13:45:00'), 'Thriller', 'Telugu', 119, 'A man returns to India to help his former love find her missing daughter.'),
+  ('Virupaksha', TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '16:15:00'), 'Thriller', 'Telugu', 145, 'Mysterious deaths grip a village cut off from the outside world.'),
+  ('Karthikeya 2', TIMESTAMP(CURDATE() + INTERVAL 2 DAY, '19:00:00'), 'Fantasy', 'Telugu', 145, 'A doctor follows ancient clues linked to Lord Krishna.'),
+  ('Bimbisara', TIMESTAMP(CURDATE() + INTERVAL 3 DAY, '21:30:00'), 'Fantasy', 'Telugu', 146, 'A ruthless ancient king is thrown into the present day.'),
+  ('Fidaa', TIMESTAMP(CURDATE() + INTERVAL 4 DAY, '10:30:00'), 'Romance', 'Telugu', 145, 'A spirited village girl and an NRI doctor fall in love.'),
+  ('Geetha Govindam', TIMESTAMP(CURDATE() + INTERVAL 5 DAY, '13:45:00'), 'Romance', 'Telugu', 148, 'A lecturer tries to undo one bad first impression.'),
+  ('Hi Nanna', TIMESTAMP(CURDATE() + INTERVAL 6 DAY, '16:15:00'), 'Romance', 'Telugu', 155, 'A father tells his daughter the story of her mother.'),
+  ('Oopiri', TIMESTAMP(CURDATE() + INTERVAL 7 DAY, '19:00:00'), 'Drama', 'Telugu', 158, 'A wealthy man who cannot move finds friendship with his new carer.');
 INSERT INTO seats (movie_id, seat_no)
 SELECT m.id, CONCAT(r.l, n.i) FROM movies m
 CROSS JOIN (SELECT 'A' l UNION SELECT 'B' UNION SELECT 'C' UNION SELECT 'D') r

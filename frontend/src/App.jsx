@@ -60,9 +60,6 @@ function Poster({ movie }) {
     </div>
   );
 }
-const Book = ({ movie }) => movie.started || !movie.available
-  ? <span className="closed">{movie.started ? 'Booking closed' : 'Sold out'}</span>
-  : <a className="button" href={`#/seats/${movie.id}`}>Book tickets</a>;
 
 function Movies({ query }) {
   const { data, error } = useLoad('/movies');
@@ -73,8 +70,23 @@ function Movies({ query }) {
   const shown = data.filter(m => (genre === 'All' || m.genre === genre) && m.title.toLowerCase().includes(query.trim().toLowerCase()));
   const meta = m => `${m.genre}, ${m.language}, ${length(m.duration_min)}`;
 
+  const next = data.find(m => !m.started && m.available > 0);
   return (<>
-    <div className="toolbar" id="movies"><h2>Movies in Hyderabad</h2></div>
+    {next && (
+      <section className="hero">
+        <img className="backdrop" src={`/posters/${next.id}.jpg`} alt="" onError={e => { e.currentTarget.hidden = true; }} />
+        <div className="hero-copy">
+          <h1>{next.title}</h1>
+          <p className="hero-time">Next show {when(next.show_time)}</p>
+          <p>{next.description}</p>
+          <p className="muted">{meta(next)}. {next.available} seats left.</p>
+          <a className="button" href={`#/seats/${next.id}`}>Book tickets</a>
+        </div>
+        <Poster key={next.id} movie={next} />
+      </section>
+    )}
+    <div className="wrap">
+    <div className="toolbar" id="movies"><h2>Movies in Hyderabad</h2><p className="offer">Book 4 or more seats and save 15%</p></div>
     <div className="chips">
       {genres.map(g => <button key={g} aria-pressed={g === genre} onClick={() => setGenre(g)}>{g}</button>)}
     </div>
@@ -87,11 +99,12 @@ function Movies({ query }) {
           <Tag className={`card ${open ? '' : 'off'}`} key={m.id} href={open ? `#/seats/${m.id}` : undefined}>
             <Poster movie={m} />
             <h3>{m.title}</h3>
-            <p className="muted">{m.genre}, {m.language}, {length(m.duration_min)}</p>
+            <p className="muted">{meta(m)}</p>
             <p className="muted">{open ? `${when(m.show_time)}, ${m.available} seats left` : m.started ? 'Booking closed' : 'Sold out'}</p>
           </Tag>
         );
       })}
+    </div>
     </div>
   </>);
 }
@@ -138,27 +151,39 @@ function Seats({ id, user }) {
   }
 
   return (<>
-    <h1>{movie.title}</h1>
-    <p>{when(movie.show_time)}</p>
-    <div className="screen">Screen this way</div>
-    <div className="seats">
-      {seats.data.map(s => {
-        const state = s.booked ? 'booked' : picked.includes(s.seat_no) ? 'selected' : 'available';
-        return <button key={s.id} className={`seat ${state}`} disabled={s.booked || movie.started || busy}
-          aria-label={`Seat ${s.seat_no}, ${state}`} aria-pressed={state === 'selected'} onClick={() => toggle(s.seat_no)}>{s.seat_no}</button>;
-      })}
+    <div className="page-head">
+      <h1>{movie.title}</h1>
+      <p className="muted">{when(movie.show_time)}. {movie.language}, {length(movie.duration_min)}.</p>
     </div>
-    <p className="legend"><i className="seat available" />Available <i className="seat selected" />Selected <i className="seat booked" />Booked</p>
-    <div className="row">
-      <div>
-        <p>{picked.length ? picked.join(', ') : 'Choose up to 6 seats. 4 or more get 15% off.'}</p>
-        <p>Price {rupees(price)}, discount {rupees(discount)}</p>
-        <h2>Total {rupees(price - discount)}</h2>
+    <div className="booking-layout">
+      <div className="hall">
+        <div className="screen">Screen this way</div>
+        {[...new Set(seats.data.map(s => s.seat_no[0]))].map(row => (
+          <div className="seat-row" key={row}>
+            <span aria-hidden="true">{row}</span>
+            {seats.data.filter(s => s.seat_no[0] === row).map(s => {
+              const state = s.booked ? 'booked' : picked.includes(s.seat_no) ? 'selected' : 'available';
+              return <button key={s.id} className={`seat ${state}`} disabled={s.booked || movie.started || busy}
+                aria-label={`Seat ${s.seat_no}, ${state}`} aria-pressed={state === 'selected'} onClick={() => toggle(s.seat_no)}>{s.seat_no.slice(1)}</button>;
+            })}
+          </div>
+        ))}
+        <p className="legend"><span><i className="seat available" />Available</span><span><i className="seat selected" />Selected</span><span><i className="seat booked" />Booked</span></p>
       </div>
-      <button disabled={!picked.length || busy || movie.started} onClick={book}>{busy ? 'Booking…' : 'Book seats'}</button>
+      <aside className="summary">
+        <h2>Your seats</h2>
+        {picked.length
+          ? <p className="picked">{[...picked].sort().map(n => <b key={n}>{n}</b>)}</p>
+          : <p className="muted">Choose up to 6 seats.</p>}
+        <p className="bill"><span>Tickets ({picked.length} × ₹150)</span><span>{rupees(price)}</span></p>
+        <p className="bill"><span>Discount</span><span>{rupees(discount)}</span></p>
+        <p className="bill total"><span>Total</span><span>{rupees(price - discount)}</span></p>
+        {picked.length < 4 && <p className="muted">Add {4 - picked.length} more to get 15% off.</p>}
+        <button disabled={!picked.length || busy || movie.started} onClick={book}>{busy ? 'Booking…' : 'Book seats'}</button>
+        {movie.started && <Status error="This movie has already started" />}
+        {error && <Status error={error} />}
+      </aside>
     </div>
-    {movie.started && <Status error="This movie has already started" />}
-    {error && <Status error={error} />}
   </>);
 }
 
@@ -208,8 +233,9 @@ function Confirmation({ id }) {
 function History({ user }) {
   const { data, error, reload } = useLoad(`/users/${user.id}/bookings`);
   const [message, setMessage] = useState('');
+  const [asking, setAsking] = useState(null);
   async function cancel(id) {
-    if (!confirm(`Cancel booking ${id}?`)) return;
+    setAsking(null);
     try { setMessage((await api(`/bookings/${id}/cancel`, { method: 'PATCH' })).message); }
     catch (e) { setMessage(e.message); }
     reload();
@@ -227,7 +253,9 @@ function History({ user }) {
           <p>{when(b.show_time)}, seats {b.seats.join(', ')}</p>
           <p>{rupees(b.total_amount)} <strong className={b.status}>{b.status}</strong></p>
         </div>
-        {b.status === 'CONFIRMED' && <button onClick={() => cancel(b.id)}>Cancel booking</button>}
+        {b.status === 'CONFIRMED' && (asking === b.id
+          ? <div className="ask"><span>Release these seats?</span><button onClick={() => cancel(b.id)}>Yes, cancel</button><button className="ghost" onClick={() => setAsking(null)}>Keep booking</button></div>
+          : <button className="ghost" onClick={() => setAsking(b.id)}>Cancel booking</button>)}
       </article>
     ))}
   </>);
@@ -262,7 +290,7 @@ export default function App() {
     location.hash = '#/';
   }
   const user = session?.user;
-  const brand = <><b>C</b>ine<b>R</b>eserve</>;
+  const brand = <><b>S</b>how<b>R</b>eserve</>;
   const link = (to, name, active) => <a href={to} aria-current={active ? 'page' : undefined}>{name}</a>;
   return (<>
     <header>
@@ -274,20 +302,13 @@ export default function App() {
         {user ? <button onClick={logout}>Log out</button> : <a className="button" href="#/login">Login</a>}
       </div>
     </header>
-    {home && (
-      <section className="hero">
-        <h1>Book 4 seats, save 15%</h1>
-        <p>Tickets are ₹150 each, up to 6 per booking.</p>
-        <a className="button" href="#/movies">See all movies</a>
-      </section>
-    )}
-    <main className={home ? '' : 'narrow'}>
+    <main className={home ? 'home' : ''}>
       {home ? <Movies query={query} />
         : !user || page === 'login' ? <Login onLogin={login} />
         : page === 'seats' ? <Seats key={id} id={id} user={user} />
         : page === 'booking' ? <Confirmation key={id} id={id} />
         : <History user={user} />}
     </main>
-    <footer>CineReserve. ₹150 per seat, 15% off on 4 or more.</footer>
+    <footer>ShowReserve. ₹150 per seat, 15% off on 4 or more.</footer>
   </>);
 }
